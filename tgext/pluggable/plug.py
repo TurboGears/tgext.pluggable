@@ -66,6 +66,9 @@ class PluggablesConfigurationComponent(ConfigurationComponent):
             # Already registered
             pass
 
+        return configurator.get_blueprint_value('tgext.pluggable.plugged')
+
+    def on_bind(self, configurator):
         # We currently don't support turning on/off
         # translations for pluggables through the .ini file.
         # Only through the app_cfg.py itself.
@@ -80,8 +83,6 @@ class PluggablesConfigurationComponent(ConfigurationComponent):
             configurator.get_component('dispatch').register_controller_wrapper(
                 pluggable_translations_wrapper
             )
-
-        return configurator.get_blueprint_value('tgext.pluggable.plugged')
 
     def get_defaults(self):
         return {
