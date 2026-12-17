@@ -122,8 +122,10 @@ def _import_pluggable(module_name):
         if not hasattr(module, submodule):
             try:
                 importlib.import_module(f'{module_name}.{submodule}')
-            except ModuleNotFoundError:
-                pass
+            except ModuleNotFoundError as exc:
+                if exc.name != f'{module_name}.{submodule}':
+                    import traceback
+                    traceback.print_exc()
     return module
 
 
