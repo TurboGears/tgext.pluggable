@@ -43,7 +43,8 @@ def plug(app_config, module_name, appid=None, **kwargs):
     # prevent the application from starting if a pluggable is someway broken
     def fail_if_failed_to_plug(app):
         if not plugged['modules'][module_name]:
-            raise RuntimeError(f'{module_name} failed. look at the exception logged above')
+            raise RuntimeError(
+                f'{module_name} failed. look at the exception logged above')
 
     # Record that the pluggable is getting plugged
     plugged['modules'][module_name] = {}
@@ -123,8 +124,10 @@ def _import_pluggable(module_name):
         if not hasattr(module, submodule):
             try:
                 importlib.import_module(f'{module_name}.{submodule}')
-            except ModuleNotFoundError:
-                pass
+            except ModuleNotFoundError as exc:
+                if exc.name != f'{module_name}.{submodule}':
+                    import traceback
+                    traceback.print_exc()
     return module
 
 
@@ -137,7 +140,8 @@ class ApplicationPlugger:
 
     def plug(self, configurator=None, conf=None):
         try:
-            self._plug_application(self.app_config, self.module_name, self.options)
+            self._plug_application(
+                self.app_config, self.module_name, self.options)
         except Exception:
             log.exception('Failed to plug %s', self.module_name)
 
@@ -175,12 +179,16 @@ class ApplicationPlugger:
                                                    module)
                 )
             else:
-                self._plug_helpers(app_helpers, enable_global_helpers, module_name, module)
+                self._plug_helpers(
+                    app_helpers, enable_global_helpers, module_name, module)
 
         if hasattr(module, 'controllers') and options.get('plug_controller', True):
-            controllers_adapter = ControllersAdapter(tg.config, module.controllers, options)
-            tg.hooks.register('configure_new_app', controllers_adapter.new_app_created)
-            tg.hooks.register('after_wsgi_middlewares', controllers_adapter.mount_controllers)
+            controllers_adapter = ControllersAdapter(
+                tg.config, module.controllers, options)
+            tg.hooks.register('configure_new_app',
+                              controllers_adapter.new_app_created)
+            tg.hooks.register('after_wsgi_middlewares',
+                              controllers_adapter.mount_controllers)
 
         if hasattr(module, 'bootstrap') and options.get('plug_bootstrap', True):
             websetup_adapter = WebSetupAdapter(tg.config, module, options)
@@ -203,7 +211,8 @@ class ApplicationPlugger:
                 if not hasattr(app_helpers, name):
                     setattr(app_helpers, name, impl)
                 else:
-                    log.warning('%s helper already existing, skipping it', name)
+                    log.warning(
+                        '%s helper already existing, skipping it', name)
 
 
 class SharedPluggedDict:
@@ -213,6 +222,7 @@ class SharedPluggedDict:
     The apps are plugged against a configurator, not against a specific app,
     so the state of plugged apps must be shared across configurator and apps.
     """
+
     def __init__(self):
         self._data = {'appids': {}, 'modules': {}}
 
